@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр ИПК — Блок 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-font-smoothing:antialiased;}
+:root{
+  --navy:#2F4156;--teal:#567C8D;--sky:#C8D9E6;--beige:#F5EFEB;--white:#fff;
+  --green:#3a9c4f;--green-bg:#e8f5eb;--red:#8b2222;--red-bg:#fdf0f0;
+  --yellow:#d4a017;--yellow-bg:#fdf8e8;--purple:#6b4fa0;--purple-bg:#f3eeff;
+  --font:'Montserrat',sans-serif;
+  --r-sm:8px;--r-md:12px;--r-lg:18px;--r-full:9999px;
+  --sh-sm:0 2px 10px rgba(47,65,86,.09);--sh-md:0 6px 24px rgba(47,65,86,.15);
+  --tr:220ms cubic-bezier(.16,1,.3,1);
+}
+body{font-family:var(--font);font-size:15px;color:var(--navy);background:var(--white);min-height:100dvh;line-height:1.6;}
+
+/* ── LANDING ── */
+#landing{display:flex;flex-direction:column;align-items:center;padding:52px 20px 60px;min-height:100dvh;}
+.lnd-header{text-align:center;margin-bottom:44px;max-width:680px;}
+.lnd-header h1{font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:var(--navy);margin-bottom:10px;}
+.lnd-header p{font-size:14px;color:var(--teal);max-width:56ch;margin:0 auto;}
+.lnd-badge{display:inline-flex;align-items:center;gap:6px;background:var(--purple-bg);color:var(--purple);border-radius:var(--r-full);padding:4px 14px;font-size:12px;font-weight:700;margin-bottom:14px;}
+
+.bias-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:36px;max-width:760px;}
+.bias-pill{background:var(--sky);border-radius:var(--r-full);padding:5px 14px;font-size:12px;font-weight:600;color:var(--navy);}
+
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(276px,1fr));gap:20px;max-width:960px;width:100%;}
+.sim-card{background:var(--sky);border-radius:var(--r-lg);padding:26px 22px 22px;cursor:pointer;display:flex;flex-direction:column;gap:13px;box-shadow:var(--sh-sm);transition:transform var(--tr),box-shadow var(--tr),background var(--tr);}
+.sim-card:hover{transform:translateY(-3px);box-shadow:var(--sh-md);background:#b8ccdc;}
+.card-top{display:flex;align-items:center;gap:14px;}
+.card-av{width:60px;height:60px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,255,255,.7);}
+.card-lbl{display:flex;flex-direction:column;gap:3px;}
+.card-num{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.07em;text-transform:uppercase;}
+.card-title{font-size:15px;font-weight:700;color:var(--navy);line-height:1.3;}
+.card-bias{display:inline-flex;align-items:center;gap:5px;background:var(--purple-bg);color:var(--purple);border-radius:var(--r-full);padding:3px 10px;font-size:11px;font-weight:700;width:fit-content;}
+.card-meta-row{font-size:13px;color:var(--navy);}
+.card-meta-row b{font-weight:700;}
+.card-task{background:rgba(255,255,255,.52);border-radius:var(--r-sm);padding:10px 14px;font-size:13px;color:var(--navy);line-height:1.5;}
+.card-btn{align-self:flex-start;background:var(--navy);color:var(--white);border:none;border-radius:var(--r-full);padding:9px 22px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:background var(--tr);margin-top:2px;}
+.card-btn:hover{background:var(--teal);}
+
+/* ── EVALUATOR ── */
+#evaluator{display:none;flex-direction:column;min-height:100dvh;}
+#evaluator.on{display:flex;}
+.ev-bar{background:var(--sky);padding:12px 24px;display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(47,65,86,.1);position:sticky;top:0;z-index:10;flex-wrap:wrap;}
+.back-btn{background:none;border:none;font-family:var(--font);font-size:13px;font-weight:600;color:var(--teal);cursor:pointer;padding:5px 10px 5px 0;display:flex;align-items:center;gap:5px;transition:color var(--tr);}
+.back-btn:hover{color:var(--navy);}
+.back-btn svg{width:15px;height:15px;}
+.ev-bar-title{font-size:14px;font-weight:700;color:var(--navy);flex:1;}
+.ev-prog{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--teal);}
+.ev-dot{width:28px;height:7px;border-radius:4px;background:rgba(47,65,86,.15);transition:background var(--tr);}
+.ev-dot.g{background:var(--green);}
+.ev-dot.r{background:var(--red);}
+.ev-dot.y{background:var(--yellow);}
+
+.ev-body{flex:1;padding:24px 20px 40px;display:flex;flex-direction:column;gap:22px;max-width:860px;margin:0 auto;width:100%;}
+
+/* transcript */
+.tr-box{background:var(--sky);border-radius:var(--r-lg);padding:20px;}
+.tr-box h2{font-size:13px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.context-note{background:rgba(255,255,255,.6);border-left:3px solid var(--teal);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:13px;color:var(--navy);line-height:1.55;margin-bottom:12px;}
+.draft-badge{display:inline-flex;align-items:center;gap:6px;background:var(--red-bg);color:var(--red);border-radius:var(--r-md);padding:8px 14px;font-size:13px;font-weight:700;margin-bottom:12px;}
+.tr-table{width:100%;border-collapse:collapse;font-size:13px;}
+.tr-table tr{border-bottom:1px solid rgba(47,65,86,.08);}
+.tr-table tr:last-child{border-bottom:none;}
+.tr-table td{padding:9px 12px;vertical-align:top;}
+.tr-table td:first-child{font-weight:700;color:var(--teal);white-space:nowrap;padding-right:16px;width:120px;}
+.tr-table td:first-child.iv{color:var(--navy);}
+
+/* step block */
+.step-block{background:var(--white);border-radius:var(--r-lg);padding:22px;box-shadow:var(--sh-sm);display:flex;flex-direction:column;gap:14px;}
+.step-header{display:flex;align-items:center;gap:10px;}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.step-q{font-size:15px;font-weight:700;color:var(--navy);line-height:1.35;}
+
+.opt-list{display:flex;flex-direction:column;gap:7px;}
+.opt-btn{background:var(--beige);border:2px solid transparent;border-radius:var(--r-md);padding:11px 15px;font-family:var(--font);font-size:13px;font-weight:500;color:var(--navy);cursor:pointer;text-align:left;line-height:1.45;transition:background var(--tr),border-color var(--tr);display:flex;align-items:flex-start;gap:10px;}
+.opt-btn:hover{background:var(--sky);border-color:var(--teal);}
+.opt-btn.correct{background:var(--green-bg);border-color:var(--green);}
+.opt-btn.wrong{background:var(--red-bg);border-color:var(--red);}
+.opt-btn.disabled{cursor:default;}
+.opt-key{width:24px;height:24px;border-radius:50%;background:rgba(47,65,86,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.opt-key.c{background:var(--green);color:white;}
+.opt-key.w{background:var(--red);color:white;}
+
+.fb-inline{border-radius:var(--r-md);padding:13px 15px;font-size:13px;line-height:1.6;color:var(--navy);display:none;}
+.fb-inline.ok{background:var(--green-bg);border-left:3px solid var(--green);display:block;}
+.fb-inline.err{background:var(--red-bg);border-left:3px solid var(--red);display:block;}
+.fb-inline strong{font-weight:700;}
+
+/* alexey */
+.alexey-wrap{display:none;flex-direction:column;gap:0;}
+.alexey-wrap.vis{display:flex;}
+.al-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.al-av{width:36px;height:36px;border-radius:50%;object-fit:cover;}
+.al-name{font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;}
+.al-text{background:rgba(47,65,86,.05);border-radius:var(--r-md);padding:12px 15px;font-size:13px;color:var(--navy);line-height:1.65;border-left:3px solid var(--navy);}
+
+.next-wrap{display:flex;justify-content:flex-end;margin-top:4px;}
+.next-btn{background:var(--navy);color:white;border:none;border-radius:var(--r-full);padding:11px 28px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;transition:background var(--tr);display:none;}
+.next-btn.vis{display:block;}
+.next-btn:hover{background:var(--teal);}
+
+/* result */
+#result{display:none;flex-direction:column;align-items:center;padding:60px 20px;min-height:100dvh;}
+#result.on{display:flex;}
+.res-inner{max-width:560px;width:100%;display:flex;flex-direction:column;gap:22px;align-items:center;text-align:center;}
+.res-title{font-size:clamp(1.3rem,3vw,1.75rem);font-weight:700;color:var(--navy);}
+.res-sub{font-size:14px;color:var(--teal);}
+.res-score{font-size:34px;font-weight:700;color:var(--navy);}
+.res-score span{font-size:15px;font-weight:400;color:var(--teal);}
+.res-bias-card{background:var(--purple-bg);border-radius:var(--r-lg);padding:18px;width:100%;text-align:left;display:flex;flex-direction:column;gap:8px;}
+.res-bias-card h3{font-size:13px;font-weight:700;color:var(--purple);}
+.res-bias-card ul{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.res-bias-card li{font-size:13px;color:var(--navy);padding-left:16px;position:relative;line-height:1.5;}
+.res-bias-card li::before{content:"—";position:absolute;left:0;color:var(--teal);}
+.res-key{background:rgba(47,65,86,.06);border-radius:var(--r-md);padding:14px 16px;font-size:13px;font-style:italic;color:var(--navy);line-height:1.65;border-left:3px solid var(--navy);text-align:left;width:100%;}
+.res-key b{font-style:normal;font-weight:700;}
+.res-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.res-btn-p{background:var(--navy);color:white;border:none;border-radius:var(--r-full);padding:11px 26px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:background var(--tr);}
+.res-btn-p:hover{background:var(--teal);}
+.res-btn-s{background:var(--sky);border:none;border-radius:var(--r-full);padding:11px 26px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;color:var(--navy);transition:background var(--tr);}
+.res-btn-s:hover{background:#b8ccdc;}
+
+@media(max-width:600px){
+  .ev-body{padding:16px 12px 32px;}
+  .step-q{font-size:14px;}
+}
+</style>
+</head>
+<body>
+
+<div id="landing">
+  <div class="lnd-header">
+    <div class="lnd-badge">⚡ Когнитивные искажения</div>
+    <h1>Тренажёр ИПК — Блок 6</h1>
+    <p>Тренажёр распознавания когнитивных искажений. Прочитайте транскрипт, определите искажение, объясните его влияние и выберите правильное корректирующее действие.</p>
+  </div>
+  <div class="bias-legend">
+    <div class="bias-pill">Эффект ореола</div>
+    <div class="bias-pill">Предвзятость подтверждения</div>
+    <div class="bias-pill">Эффект контраста</div>
+    <div class="bias-pill">Эффект первого впечатления</div>
+    <div class="bias-pill">Эффект подобия</div>
+  </div>
+  <div class="sim-grid" id="sim-grid"></div>
+</div>
+
+<div id="evaluator">
+  <div class="ev-bar">
+    <button class="back-btn" onclick="toLanding()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 3L5 8l5 5"/></svg>
+      К выбору
+    </button>
+    <div class="ev-bar-title" id="ev-bar-title"></div>
+    <div class="ev-prog" id="ev-prog"></div>
+  </div>
+  <div class="ev-body" id="ev-body"></div>
+</div>
+
+<div id="result">
+  <div class="res-inner">
+    <div class="res-title" id="res-title"></div>
+    <div class="res-sub" id="res-sub"></div>
+    <div class="res-score"><span id="res-score">0</span> <span>/ 3 верных</span></div>
+    <div class="res-bias-card">
+      <h3 id="res-bias-name"></h3>
+      <ul id="res-bias-list"></ul>
+    </div>
+    <div class="res-key" id="res-key"></div>
+    <div class="res-btns">
+      <button class="res-btn-s" onclick="restart()">Пройти снова</button>
+      <button class="res-btn-p" onclick="toLanding()">К другим симуляторам</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALEXEY = "https://i.imgur.com/LzAv5VT.jpeg";
+const CAV = ["https://i.imgur.com/NSSoTKb.jpeg","https://i.imgur.com/5oTX7w6.jpeg","https://i.imgur.com/dcAPk5U.jpeg"];
+const LETTERS = ['А','Б','В','Г'];
+
+const SIMS = [
+  {
+    num:"Симулятор 1",
+    title:"Менеджер по продажам B2B",
+    post:"Менеджер по продажам B2B",
+    comp:"Работа с возражениями",
+    bias:"Эффект ореола",
+    task:"Кандидат был очень харизматичным. Вы поставили 4/4. Алексей просит перепроверить — найдите искажение и исправьте оценку.",
+    context:"Вы завершили интервью с кандидатом на позицию менеджера по продажам B2B. Кандидат был очень харизматичным: уверенно говорил, быстро устанавливал контакт, приводил яркие истории. После интервью вы поставили высокий балл по компетенции «Работа с возражениями». Алексей просит перепроверить эту оценку по транскрипту.",
+    draft:"Черновик оценочного листа: компетенция «Работа с возражениями» — 4/4",
+    transcript:[
+      {who:"Интервьюер",text:"Расскажите о ситуации, когда клиент возражал против цены. Что именно вы сделали?"},
+      {who:"Кандидат",text:"Да, такие ситуации бывают постоянно. Я вообще хорошо чувствую людей и умею расположить к себе. Обычно, когда клиент видит уверенность, он расслабляется и начинает доверять."},
+      {who:"Интервьюер",text:"Расскажите, пожалуйста, про один конкретный случай."},
+      {who:"Кандидат",text:"Был клиент из промышленного сектора, очень жёсткий переговорщик. Но у меня с ним быстро возник контакт. Я почувствовал, как с ним говорить, и в итоге сделка состоялась."},
+      {who:"Интервьюер",text:"Что именно вы сказали клиенту в ответ на возражение о цене?"},
+      {who:"Кандидат",text:"Там важнее была энергетика разговора. Я спокойно держал позицию, и клиент понял, что мы серьёзная компания."}
+    ],
+    steps:[
+      {
+        q:"Шаг 1. Какое когнитивное искажение, вероятнее всего, повлияло на вашу оценку?",
+        opts:[
+          {t:"Эффект ореола",ok:true,fb:"Верно. Яркая положительная черта кандидата — харизма и уверенная самопрезентация — создала ощущение высокой компетентности и «подсветила» ответы по другим компетенциям."},
+          {t:"Эффект контраста",ok:false,fb:"Нет. В кейсе нет сравнения с предыдущим кандидатом. Ошибка возникла не из-за контраста, а из-за общего положительного впечатления от этого кандидата."},
+          {t:"Эффект подобия",ok:false,fb:"Нет. В описании кейса нет признаков, что кандидат понравился вам из-за сходства с вами по опыту, стилю или биографии."},
+          {t:"Эффект первого впечатления",ok:false,fb:"Частично похоже, но здесь ключевой механизм другой: не ранняя информация, а одна яркая сильная черта (харизма), которая «засветила» оценку всей компетенции."}
+        ]
+      },
+      {
+        q:"Шаг 2. Как именно это искажение повлияло на оценку кандидата?",
+        opts:[
+          {t:"Я переоценил кандидата, потому что он уверенно и приятно говорил, хотя в транскрипте нет конкретных действий по работе с возражением.",ok:true,fb:"Верно. Кандидат создал сильное впечатление, но не дал поведенческих индикаторов: не описал конкретное возражение, свою аргументацию и шаги работы с ценностью."},
+          {t:"Я занизил кандидату балл, потому что он был слишком эмоциональным.",ok:false,fb:"Нет. В исходном кейсе вы, наоборот, завысили оценку — поставили 4/4 без достаточных данных."},
+          {t:"Я объективно оценил кандидата: харизма в продажах сама по себе подтверждает сильную работу с возражениями.",ok:false,fb:"Нет. Харизма может помогать в продажах, но не заменяет поведенческие данные по конкретной компетенции. Это и есть искажение."},
+          {t:"Я ошибся только в формулировке комментария, но балл 4 всё равно корректен.",ok:false,fb:"Нет. Проблема именно в балле: в транскрипте нет достаточных данных для 4/4 по компетенции «Работа с возражениями»."}
+        ]
+      },
+      {
+        q:"Шаг 3. Какое корректирующее действие из методологии ИПК лучше всего поможет исправить оценку прямо сейчас?",
+        opts:[
+          {t:"Опираюсь на оценочный лист с индикаторами и ищу в транскрипте конкретные действия кандидата; если цитат нет — снижаю балл.",ok:true,fb:"Верно. Оценочный лист с индикаторами возвращает вас к фактам и заставляет искать текстовые подтверждения в транскрипте, а не опираться на впечатление."},
+          {t:"Сохраняю балл 4, но прошу коллег подтвердить, что кандидат им тоже понравился.",ok:false,fb:"Нет. Это усиливает субъективность: обсуждение впечатления не заменяет проверку транскрипта по индикаторам."},
+          {t:"Сразу принимаю решение по кандидату, пока сильное впечатление ещё свежо.",ok:false,fb:"Нет. Это усиливает влияние искажения, а не уменьшает его."},
+          {t:"Оцениваю кандидата по ощущению: для продаж харизма важнее структуры ответа.",ok:false,fb:"Нет. Методология ИПК построена на поведенческих данных, а не на ощущении, что человек «умеет продавать»."}
+        ]
+      }
+    ],
+    alexeyComment:"В этом кейсе сработал эффект ореола: одна сильная черта кандидата — харизма — заменила вам реальные данные по компетенции. В транскрипте нет конкретного описания работы с возражением: нет формулировки возражения, нет ответа кандидата, нет шагов адаптации аргументации. Корректное действие — вернуться к оценочному листу с индикаторами и снизить балл до уровня, который подтверждается цитатами.",
+    biasItems:["Одна яркая черта (харизма) «засветила» оценку всей компетенции","В транскрипте нет конкретных действий по возражению — только общие слова","Инструмент исправления: оценочный лист с индикаторами + цитаты"],
+    key:"Харизма и уверенность кандидата — это не поведенческие данные по компетенции «Работа с возражениями». Без конкретного возражения, конкретного аргумента и конкретного результата — балл 4 не обоснован."
+  },
+  {
+    num:"Симулятор 2",
+    title:"Аналитик данных",
+    post:"Аналитик данных",
+    comp:"Аналитическое мышление",
+    bias:"Предвзятость подтверждения",
+    task:"Кандидат с топ-вузом и сильными рекомендациями. Вы поставили 4/4. Алексей просит проверить — не повлияли ли ожидания на оценку.",
+    context:"Вы анализируете транскрипт интервью с кандидатом на позицию аналитика данных. До интервью вы уже знали, что кандидат окончил топ-вуз, работал в крупной IT-компании и пришёл с сильными рекомендациями. После интервью вы поставили высокий балл по компетенции «Аналитическое мышление». Алексей просит проверить, не повлияли ли ожидания на вашу оценку.",
+    draft:"Черновик оценочного листа: компетенция «Аналитическое мышление» — 4/4",
+    transcript:[
+      {who:"Интервьюер",text:"Расскажите о ситуации, когда вам нужно было разобраться в сложной аналитической задаче."},
+      {who:"Кандидат",text:"Да, у нас было много таких задач. Обычно я быстро погружаюсь и нахожу закономерности."},
+      {who:"Интервьюер",text:"Расскажите, пожалуйста, про один конкретный пример: какая задача стояла перед вами лично?"},
+      {who:"Кандидат",text:"Это был проект по юнит-экономике. Нужно было посмотреть данные и сделать выводы."},
+      {who:"Интервьюер",text:"Как именно вы это делали?"},
+      {who:"Кандидат",text:"Ну, там был обычный анализ: выгрузка, проверка, сравнение, выводы. Ничего сверхъестественного."}
+    ],
+    steps:[
+      {
+        q:"Шаг 1. Какое когнитивное искажение, вероятнее всего, повлияло на вашу оценку?",
+        opts:[
+          {t:"Предвзятость подтверждения",ok:true,fb:"Верно. Вы уже ожидали, что кандидат сильный аналитик, и интерпретировали размытый ответ в пользу этого ожидания, вместо того чтобы опираться только на сказанное на интервью."},
+          {t:"Эффект контраста",ok:false,fb:"Нет. В кейсе нет сравнения с предыдущим кандидатом. Ошибка связана с ожиданием, сформированным заранее."},
+          {t:"Эффект ореола",ok:false,fb:"Нет. Здесь ключевую роль сыграла не одна яркая черта в интервью, а предварительное убеждение, сформированное по резюме и рекомендациям."},
+          {t:"Эффект подобия",ok:false,fb:"Нет. В кейсе не указано, что вы почувствовали сходство с кандидатом и из-за этого оценили его выше."}
+        ]
+      },
+      {
+        q:"Шаг 2. Как именно это искажение повлияло на оценку кандидата?",
+        opts:[
+          {t:"Я «дорисовал» кандидату сильную аналитику на основе резюме и рекомендаций, хотя в транскрипте нет конкретных шагов анализа и выводов на данных.",ok:true,fb:"Верно. Ответ кандидата размытый: он не описал конкретную задачу, не показал последовательность действий и не назвал вывод, основанный на данных. Высокий балл здесь — результат домысливания."},
+          {t:"Я занизил кандидата, потому что ожидал от него слишком многого.",ok:false,fb:"Нет. В кейсе вы, наоборот, завысили оценку, интерпретируя слабый ответ в пользу кандидата."},
+          {t:"Я правильно учёл весь контекст: сильное резюме подтверждает, что конкретика в интервью необязательна.",ok:false,fb:"Нет. В ИПК оценивается то, что кандидат демонстрирует в интервью, а не его общая репутация или бренд работодателя."},
+          {t:"Проблемы нет: если кандидат работал в сильной компании, можно ставить 4/4 даже при размытом ответе.",ok:false,fb:"Нет. Это прямое нарушение логики ИПК: бренд компании не является доказательством компетенции в данном интервью."}
+        ]
+      },
+      {
+        q:"Шаг 3. Какое корректирующее действие лучше всего помогает «обнулить» влияние резюме и оценивать только интервью?",
+        opts:[
+          {t:"Заполняю оценочный лист только по цитатам из транскрипта: если индикаторы не подтверждены, снижаю балл независимо от резюме.",ok:true,fb:"Верно. Это прямой способ вернуть оценку к фактам, которые были сказаны на интервью, и не позволить резюме «дорисовать» недостающие навыки."},
+          {t:"Сверяю впечатление с LinkedIn-кандидата, чтобы убедиться, что интуиция меня не подвела.",ok:false,fb:"Нет. Дополнительный внешний контекст не уменьшает искажение, а только усиливает зависимость от предварительного впечатления."},
+          {t:"Сохраняю высокий балл, но делаю пометку, что кандидат, вероятно, просто нервничал.",ok:false,fb:"Нет. «Вероятно» — это снова догадка. В оценочном листе учитывается только то, что подтверждено данными интервью."},
+          {t:"Прошу другого интервьюера ещё раз посмотреть резюме кандидата и сказать, кажется ли он сильным.",ok:false,fb:"Нет. Это обсуждение ожиданий, а не поведенческих данных. Оно не исправляет искажение."}
+        ]
+      }
+    ],
+    alexeyComment:"Здесь сработала предвзятость подтверждения: сильное резюме создало гипотезу «кандидат точно сильный аналитик», и вы начали искать в размытом ответе подтверждение этой гипотезы. Но в транскрипте нет поведенческих данных на высокий балл. Исправление одно: оценивать только по транскрипту, через индикаторы и цитаты, независимо от прошлого опыта кандидата.",
+    biasItems:["Сильное резюме сформировало ожидание «кандидат точно сильный»","Размытый ответ был проинтерпретирован как достаточный из-за этого ожидания","Инструмент исправления: оценочный лист по цитатам из транскрипта, независимо от резюме"],
+    key:"В ИПК оценивается только то, что кандидат сказал на интервью. Резюме, рекомендации и бренд работодателя не являются доказательством компетенции — это контекст, а не данные."
+  },
+  {
+    num:"Симулятор 3",
+    title:"Руководитель проекта",
+    post:"Руководитель проекта",
+    comp:"Планирование и контроль",
+    bias:"Эффект контраста",
+    task:"После очень слабого первого кандидата второй показался вам сильным. Вы поставили 4/4. Алексей просит проверить объективность оценки.",
+    context:"Вы проводите серию интервью на позицию руководителя проекта. Первый кандидат был очень слабым: опоздал, конфликтовал, не привёл ни одного внятного примера. Сразу после него вы интервьюировали второго кандидата. На его фоне он показался вам очень сильным, и вы поставили высокий балл по компетенции «Планирование и контроль». Алексей просит проверить объективность оценки.",
+    draft:"Черновик оценочного листа: компетенция «Планирование и контроль» — 4/4",
+    transcript:[
+      {who:"Интервьюер",text:"Расскажите о случае, когда проект шёл с риском срыва сроков. Что вы делали?"},
+      {who:"Кандидат",text:"Такие ситуации случаются часто. В проектном управлении главное — держать всё под контролем и вовремя реагировать."},
+      {who:"Интервьюер",text:"Расскажите, пожалуйста, про один конкретный случай."},
+      {who:"Кандидат",text:"Да, у нас был непростой проект, много зависимостей. Я следил, чтобы команда не выбивалась из сроков."},
+      {who:"Интервьюер",text:"Что именно вы сделали?"},
+      {who:"Кандидат",text:"Коммуницировал с командой, держал руку на пульсе, и в итоге проект дошёл до финала."}
+    ],
+    steps:[
+      {
+        q:"Шаг 1. Какое когнитивное искажение, вероятнее всего, повлияло на вашу оценку?",
+        opts:[
+          {t:"Эффект контраста",ok:true,fb:"Верно. После очень слабого первого кандидата второй показался вам значительно сильнее, чем он выглядит при оценке по профилю должности и транскрипту."},
+          {t:"Эффект ореола",ok:false,fb:"Нет. Здесь ошибка связана не с яркой чертой самого кандидата, а со сравнением с предыдущим кандидатом."},
+          {t:"Предвзятость подтверждения",ok:false,fb:"Нет. В кейсе нет заранее сформированного ожидания по резюме; искажение возникло из-за последовательности интервью."},
+          {t:"Эффект подобия",ok:false,fb:"Нет. В кейсе нет указаний на сходство между вами и кандидатом, которое могло бы повлиять на оценку."}
+        ]
+      },
+      {
+        q:"Шаг 2. Как именно это искажение повлияло на оценку кандидата?",
+        opts:[
+          {t:"На фоне провального первого кандидата второй показался мне сильным, хотя по транскрипту он тоже дал общий и поверхностный ответ без конкретных действий.",ok:true,fb:"Верно. Вы сравнивали кандидата не с профилем должности и индикаторами, а с предыдущим собеседником. Это и исказило оценку."},
+          {t:"Я занизил кандидата, потому что был уставшим после первого интервью.",ok:false,fb:"Нет. В кейсе вы, наоборот, завысили балл второму кандидату — он показался вам сильнее на фоне плохого предыдущего интервью."},
+          {t:"Я объективно поставил высокий балл: ответ пусть и общий, но в целом видно, что человек опытный.",ok:false,fb:"Нет. Формулировки «держал всё под контролем», «держал руку на пульсе» не подтверждают индикаторы без конкретных действий и примеров."},
+          {t:"Проблема только в недостатке времени на интервью, а не в искажении.",ok:false,fb:"Нет. Недостаток времени мог усугубить ситуацию, но в основе ошибки — именно сравнение со слабым предыдущим кандидатом."}
+        ]
+      },
+      {
+        q:"Шаг 3. Какое корректирующее действие лучше всего минимизирует это искажение в будущем?",
+        opts:[
+          {t:"Использую отложенную оценку: делаю паузу после интервью и заполняю оценочный лист позже, чтобы сбросить эмоциональный фон и контраст.",ok:true,fb:"Верно. Отложенная оценка — главный инструмент против эффекта контраста: пауза помогает перестать сравнивать кандидатов между собой и вернуться к профилю должности."},
+          {t:"Полагаюсь на первое профессиональное ощущение, пока оно самое живое.",ok:false,fb:"Нет. При контрасте именно живое впечатление и является источником ошибки, а не надёжным ориентиром."},
+          {t:"Стараюсь проводить интервью быстрее, чтобы не успевать сравнивать кандидатов между собой.",ok:false,fb:"Нет. Скорость интервью не устраняет искажение, а может ещё сильнее снизить качество данных."},
+          {t:"Сравниваю кандидатов попарно после каждого интервью — так проще увидеть разницу уровней.",ok:false,fb:"Нет. Это, наоборот, усиливает эффект контраста и уводит от оценки относительно профиля должности."}
+        ]
+      }
+    ],
+    alexeyComment:"В этом кейсе сработал эффект контраста: второй кандидат показался сильным только потому, что вы сравнили его с очень слабым первым кандидатом. Но при чтении транскрипта отдельно видно, что ответ тоже поверхностный: нет конкретных действий, метрик и поведенческих индикаторов. Защита здесь — отложенная оценка: пауза после интервью и заполнение оценочного листа уже после переключения внимания.",
+    biasItems:["Второй кандидат оценивался не по профилю, а по сравнению с первым","«Держал руку на пульсе» и «коммуницировал с командой» — не поведенческие индикаторы","Инструмент исправления: отложенная оценка — пауза после интервью, затем оценочный лист по индикаторам"],
+    key:"Сравнение кандидатов между собой — не метод оценки. Каждый кандидат оценивается относительно профиля должности и поведенческих индикаторов, а не относительно предыдущего собеседника."
+  }
+];
+
+let curSim=0, stepScores=[], curStepDone=false;
+
+const grid=document.getElementById('sim-grid');
+SIMS.forEach((s,i)=>{
+  const c=document.createElement('div');
+  c.className='sim-card';
+  c.onclick=()=>startSim(i);
+  c.innerHTML=`
+    <div class="card-top">
+      <img class="card-av" src="${CAV[i]}" alt="">
+      <div class="card-lbl"><span class="card-num">${s.num}</span><div class="card-title">${s.title}</div></div>
+    </div>
+    <div class="card-meta-row"><b>Должность:</b> ${s.post}</div>
+    <div class="card-meta-row"><b>Компетенция:</b> ${s.comp}</div>
+    <div class="card-task"><b>Задача:</b> ${s.task}</div>
+    <button class="card-btn" onclick="event.stopPropagation();startSim(${i})">Начать</button>`;
+  grid.appendChild(c);
+});
+
+function toLanding(){
+  document.getElementById('landing').style.display='flex';
+  document.getElementById('evaluator').className='';
+  document.getElementById('evaluator').style.display='none';
+  document.getElementById('result').className='';
+  document.getElementById('result').style.display='none';
+}
+
+function startSim(idx){
+  curSim=idx; stepScores=[];
+  document.getElementById('landing').style.display='none';
+  document.getElementById('result').className='';document.getElementById('result').style.display='none';
+  const ev=document.getElementById('evaluator');
+  ev.style.display='flex';ev.className='on';
+  document.getElementById('ev-bar-title').textContent=SIMS[idx].num+': '+SIMS[idx].title;
+  renderPage();
+}
+
+function restart(){startSim(curSim);}
+
+function renderProg(){
+  const sim=SIMS[curSim];
+  const w=document.getElementById('ev-prog');
+  w.innerHTML='';
+  sim.steps.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='ev-dot'+(i<stepScores.length?(stepScores[i]?' g':' r'):' y');
+    w.appendChild(d);
+  });
+  const l=document.createElement('span');
+  l.textContent=`${stepScores.length+1} / ${sim.steps.length}`;
+  w.appendChild(l);
+}
+
+function renderPage(){
+  renderProg();
+  const sim=SIMS[curSim];
+  const body=document.getElementById('ev-body');
+  body.innerHTML='';
+
+  // Transcript box
+  const trBox=document.createElement('div');
+  trBox.className='tr-box';
+  trBox.innerHTML=`<h2>📄 Транскрипт — ${sim.post}</h2>
+    <div class="context-note">${sim.context}</div>
+    <div class="draft-badge">⚠ ${sim.draft}</div>
+    <table class="tr-table">${sim.transcript.map(r=>`<tr><td class="${r.who==='Интервьюер'?'iv':''}">${r.who}</td><td>${r.text}</td></tr>`).join('')}</table>`;
+  body.appendChild(trBox);
+
+  // All steps
+  const doneCount=stepScores.length;
+  const alexeyWrap=document.createElement('div');
+  alexeyWrap.className='alexey-wrap';
+  const nextWrap=document.createElement('div');
+  nextWrap.className='next-wrap';
+  const nextBtn=document.createElement('button');
+  nextBtn.className='next-btn';
+  nextBtn.textContent='Посмотреть итог';
+  nextBtn.onclick=()=>showResult();
+  nextWrap.appendChild(nextBtn);
+
+  let unlockedCount=doneCount; // steps already answered
+
+  sim.steps.forEach((step,si)=>{
+    const block=document.createElement('div');
+    block.className='step-block';
+    block.innerHTML=`
+      <div class="step-header">
+        <div class="step-num">${si+1}</div>
+        <div class="step-q">${step.q}</div>
+      </div>`;
+
+    const optList=document.createElement('div');
+    optList.className='opt-list';
+    const fbDiv=document.createElement('div');
+    fbDiv.className='fb-inline';
+
+    let locked=(si<doneCount);
+    step.opts.forEach((o,oi)=>{
+      const btn=document.createElement('button');
+      btn.className='opt-btn'+(locked?' disabled':'');
+      btn.innerHTML=`<span class="opt-key">${LETTERS[oi]}</span><span>${o.t}</span>`;
+      if(locked){
+        if(o.ok){btn.classList.add('correct');btn.querySelector('.opt-key').classList.add('c');}
+      }
+      if(!locked && si===doneCount){
+        btn.onclick=()=>{
+          if(btn.classList.contains('disabled'))return;
+          optList.querySelectorAll('.opt-btn').forEach((b,j)=>{
+            b.classList.add('disabled');
+            if(step.opts[j].ok){b.classList.add('correct');b.querySelector('.opt-key').classList.add('c');}
+            else if(j===oi&&!o.ok){b.classList.add('wrong');b.querySelector('.opt-key').classList.add('w');}
+          });
+          fbDiv.className='fb-inline '+(o.ok?'ok':'err');
+          fbDiv.innerHTML=(o.ok?'<strong>✓ Верно.</strong> ':'<strong>✗ Не точно.</strong> ')+o.fb;
+          stepScores.push(o.ok);
+          renderProg();
+          // unlock next or show alexey
+          if(si===sim.steps.length-1){
+            alexeyWrap.innerHTML=`
+              <div class="al-top"><img class="al-av" src="${ALEXEY}" alt=""><span class="al-name">Алексей — комментарий</span></div>
+              <div class="al-text">${sim.alexeyComment}</div>`;
+            alexeyWrap.classList.add('vis');
+            nextBtn.classList.add('vis');
+          } else {
+            // reveal next step
+            const nextBlock=body.querySelectorAll('.step-block')[si+1];
+            if(nextBlock) nextBlock.querySelectorAll('.opt-btn').forEach(b=>b.style.pointerEvents='auto');
+            // re-render to unlock next
+            renderPage();
+          }
+        };
+      } else if(!locked && si>doneCount){
+        btn.style.pointerEvents='none';btn.style.opacity='0.5';
+      }
+      optList.appendChild(btn);
+    });
+    if(locked&&si<doneCount){
+      const wasOk=stepScores[si];
+      const chosenOpt=step.opts.find(o=>o.ok);
+      fbDiv.className='fb-inline ok';
+      fbDiv.innerHTML='<strong>✓ Верно.</strong> '+chosenOpt.fb;
+    }
+    block.appendChild(optList);
+    block.appendChild(fbDiv);
+    body.appendChild(block);
+  });
+
+  body.appendChild(alexeyWrap);
+  body.appendChild(nextWrap);
+
+  if(doneCount===sim.steps.length){
+    alexeyWrap.innerHTML=`
+      <div class="al-top"><img class="al-av" src="${ALEXEY}" alt=""><span class="al-name">Алексей — комментарий</span></div>
+      <div class="al-text">${sim.alexeyComment}</div>`;
+    alexeyWrap.classList.add('vis');
+    nextBtn.classList.add('vis');
+  }
+}
+
+function showResult(){
+  const sim=SIMS[curSim];
+  document.getElementById('evaluator').className='';document.getElementById('evaluator').style.display='none';
+  const rs=document.getElementById('result');rs.style.display='flex';rs.className='on';
+  document.getElementById('res-title').textContent=sim.num+' завершён';
+  document.getElementById('res-sub').textContent=sim.bias+' — '+sim.comp;
+  document.getElementById('res-score').textContent=stepScores.filter(Boolean).length;
+  document.getElementById('res-bias-name').textContent='🔍 '+sim.bias;
+  document.getElementById('res-bias-list').innerHTML=sim.biasItems.map(t=>`<li>${t}</li>`).join('');
+  document.getElementById('res-key').innerHTML=`<b>Главный вывод:</b> ${sim.key}`;
+}
+</script>
+</body>
+</html>
